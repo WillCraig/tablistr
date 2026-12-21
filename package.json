@@ -1,0 +1,11 @@
+{
+  "name": "tablistr",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Safari extension that copies a clean list of the tabs open in the current window.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "icons": "swift scripts/generate-icons.swift"
+  }
+}

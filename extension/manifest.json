@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "TabListr",
+  "version": "1.0.0",
+  "description": "Copy a clean list of every tab open in the current Safari window.",
+  "permissions": ["tabs"],
+  "action": {
+    "default_title": "Copy tab list",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/toolbar-16.png",
+      "32": "icons/toolbar-32.png",
+      "48": "icons/toolbar-48.png",
+      "64": "icons/toolbar-64.png"
+    }
+  },
+  "icons": {
+    "48": "icons/icon-48.png",
+    "96": "icons/icon-96.png",
+    "128": "icons/icon-128.png",
+    "256": "icons/icon-256.png",
+    "512": "icons/icon-512.png"
+  }
+}
