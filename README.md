@@ -1,14 +1,31 @@
-<img src="assets/icon.svg" width="72" height="72" alt="TabListr icon">
+<p align="center">
+  <img src="assets/icon.svg" width="96" height="96" alt="TabListr icon">
+</p>
 
-# TabListr
+<h1 align="center">TabListr</h1>
+
+<p align="center">
+  <strong>Copy every tab in your window, in one click.</strong>
+</p>
+
+<p align="center">
+  <a href="https://github.com/WillCraig/tablistr/releases/latest"><img src="https://img.shields.io/github/v/release/WillCraig/tablistr" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/browsers-Safari%20%C2%B7%20Chrome%20%C2%B7%20Firefox-0284c7" alt="Safari, Chrome, and Firefox">
+  <img src="https://img.shields.io/badge/Manifest%20V3-555555" alt="Manifest V3">
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/WillCraig/tablistr" alt="MIT license"></a>
+</p>
 
 A browser extension for Safari, Chrome, and Firefox that copies a clean list of every tab open in your current window. Click the toolbar button, pick a format, and paste the whole list anywhere. Safari uses the small macOS app below; Chrome and Firefox load the same extension source directly.
 
 ![TabListr popup showing ten open tabs](docs/popup.png)
 
+> **Get a prebuilt package:** Chrome and Firefox zips are attached to each [GitHub release](https://github.com/WillCraig/tablistr/releases/latest). Safari needs the macOS app built from source below.
+
+**Contents:** [What it does](#what-it-does) · [Install](#install) · [Privacy and permissions](#privacy-and-permissions) · [Development](#development) · [Limitations](#limitations) · [Contributing](#contributing) · [License](#license)
+
 ## What it does
 
-- Lists every tab in the current Safari window, in tab order.
+- Lists every tab in the current window, in tab order.
 - **Copy all** as plain URLs (one per line), Titles + URLs (`Title — URL`), or Markdown (`- [Title](URL)`).
 - Copies a single tab's URL from its row.
 - Remembers the selected format for next time.
@@ -18,7 +35,7 @@ A browser extension for Safari, Chrome, and Firefox that copies a clean list of 
 
 ## Install
 
-### Build and install from source
+### Build and install from source (Safari)
 
 Requirements:
 
@@ -70,7 +87,7 @@ For store distribution, upload the zipped package to the Chrome Web Store or Fir
 
 ### Use it
 
-1. Open the tabs you want in one Safari window.
+1. Open the tabs you want in one browser window.
 2. Click the **TabListr** button in your browser's toolbar.
 3. Pick a format:
 
@@ -87,7 +104,7 @@ Use the copy icon on any row to copy just that tab's URL.
 
 ## Privacy and permissions
 
-TabListr is built to work entirely on your Mac:
+TabListr is built to work entirely locally, with no server involved:
 
 - **One permission: `tabs`.** It is required to read each open tab's title, URL, and index in the current window.
 - **No host permissions, content scripts, background page, or native messaging.** TabListr cannot read or change web pages.
@@ -141,6 +158,22 @@ The `TabListr` macOS app is a small SwiftUI onboarding window. It uses `SFSafari
 ## Limitations
 
 - Copies tabs from the **current browser window** only; other browser windows are not included.
-- Every tab in that window is included: pinned tabs, grouped tabs, internal Safari pages, and duplicates.
+- Every tab in that window is included: pinned tabs, grouped tabs, internal pages such as `about:blank`, and duplicates.
 - The list is a snapshot taken when the popup opens. Reopen the popup to refresh it.
 - Safari is a trademark of Apple Inc. This project is not affiliated with Apple.
+
+## Contributing
+
+Contributions are welcome — bug reports and feature ideas via [issues](https://github.com/WillCraig/tablistr/issues), code via pull requests.
+
+```sh
+npm test                 # Node test suite (no dependencies; must stay green)
+npm run dist:chrome      # build the Chrome package into build/extensions/chrome/
+./scripts/build-app.sh   # build the Safari app into build/TabListr.app (macOS)
+```
+
+A few ground rules keep TabListr tiny and private: the permission surface stays `tabs`-only, the popup makes no network requests, and Chrome/Firefox packages are generated from the shared `extension/` source rather than forked. For larger changes, please open an issue first so we can agree on the approach. Contributors working with an agent should read [`AGENTS.md`](AGENTS.md).
+
+## License
+
+MIT — see [`LICENSE`](LICENSE). Use it, fork it, embed it; no warranty, as usual.
