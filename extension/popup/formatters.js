@@ -25,7 +25,7 @@ export function getTabUrl(tab) {
 
 /**
  * Turns raw browser tab objects into ordered, plain data safe to render and copy.
- * Tabs are sorted by their Safari tab index; the input array is never mutated.
+ * Tabs are sorted by their tab index; the input array is never mutated.
  */
 export function normalizeTabs(tabs) {
   if (!Array.isArray(tabs)) return [];

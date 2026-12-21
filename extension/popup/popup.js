@@ -14,6 +14,32 @@ const ANNOUNCE_DELAY_MS = 30;
 
 const api = globalThis.browser ?? globalThis.chrome;
 
+const BROWSER_LABELS = Object.freeze({
+  chrome: 'Chrome',
+  edge: 'Edge',
+  firefox: 'Firefox',
+  safari: 'Safari',
+});
+
+// Only used to name the right settings screen in error messages, so the
+// checks favor the definitive user-agent tokens; getBrowserInfo is just a
+// fallback for unrecognized agents.
+function detectBrowserKind() {
+  const userAgent = globalThis.navigator?.userAgent ?? '';
+  if (/Firefox\//.test(userAgent)) return 'firefox';
+  if (/Edg\//.test(userAgent)) return 'edge';
+  if (/Chrome\//.test(userAgent)) return 'chrome';
+  if (/Safari\//.test(userAgent)) return 'safari';
+  return globalThis.browser?.runtime?.getBrowserInfo ? 'firefox' : 'safari';
+}
+
+const browserKind = detectBrowserKind();
+const browserLabel = BROWSER_LABELS[browserKind];
+
+function extensionSettingsHint() {
+  return browserKind === 'safari' ? 'Safari Settings' : `${browserLabel} extension settings`;
+}
+
 const els = {
   app: document.getElementById('app'),
   tabCount: document.getElementById('tab-count'),
@@ -182,19 +208,19 @@ function renderTabList() {
 function describeQueryError(error) {
   const detail = error instanceof Error ? error.message : String(error ?? '');
   if (/permission|not allowed|denied|access/i.test(detail)) {
-    return 'Allow TabListr to read tabs in Safari Settings, then try again.';
+    return `Allow TabListr to read tabs in ${extensionSettingsHint()}, then try again.`;
   }
-  return 'Make sure TabListr is enabled in Safari Settings, then try again.';
+  return `Make sure TabListr is enabled in ${extensionSettingsHint()}, then try again.`;
 }
 
 async function queryCurrentWindowTabs() {
   if (!api?.tabs || typeof api.tabs.query !== 'function') {
-    throw new Error('Tab access is unavailable. Enable TabListr in Safari Settings.');
+    throw new Error(`Tab access is unavailable. Enable TabListr in ${extensionSettingsHint()}.`);
   }
 
   const result = await api.tabs.query({ currentWindow: true });
   if (!Array.isArray(result)) {
-    throw new Error('Safari returned an unexpected tab list.');
+    throw new Error(`${browserLabel} returned an unexpected tab list.`);
   }
   return result;
 }
