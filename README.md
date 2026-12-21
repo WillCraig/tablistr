@@ -98,7 +98,6 @@ extension/               Web extension source copied into the extension target
 assets/                  Source SVGs for the app and toolbar icons
 scripts/                 build-app.sh, generate-icons.swift
 tests/                   Node tests: formatters, manifest, privacy invariants
-.github/workflows/ci.yml Web tests + unsigned macOS build
 ```
 
 Useful commands:
