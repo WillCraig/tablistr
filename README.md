@@ -1,5 +1,128 @@
-<img src="assets/icon.svg" width="64" height="64" alt="">
+<img src="assets/icon.svg" width="72" height="72" alt="TabListr icon">
 
 # TabListr
 
-Created in [T3 Code](https://t3.codes).
+A Safari extension for macOS that copies a clean list of every tab open in your current Safari window. Click the toolbar button, pick a format, and paste the whole list anywhere.
+
+![TabListr popup showing ten open tabs](docs/popup.png)
+
+## What it does
+
+- Lists every tab in the current Safari window, in tab order.
+- **Copy all** as plain URLs (one per line), Titles + URLs (`Title — URL`), or Markdown (`- [Title](URL)`).
+- Copies a single tab's URL from its row.
+- Remembers the selected format for next time.
+- Handles pinned tabs, tab groups, duplicate URLs, and internal pages such as `about:blank`.
+- Supports light and dark mode, keyboard navigation, and screen readers.
+- Draws local letter badges instead of fetching favicons, so no network requests are made.
+
+## Install
+
+### Build and install from source
+
+Requirements:
+
+- macOS 14 or later
+- Xcode 27.3 or later (the project uses Xcode 27's project format)
+- An Apple Development signing identity in Xcode
+
+From the repository root:
+
+```sh
+./scripts/build-app.sh --install
+```
+
+This builds the Release app, installs it as `/Applications/TabListr.app`, and opens it. To build without installing, run `./scripts/build-app.sh`; the app lands in `build/TabListr.app`.
+
+The script defaults to the `R956U7L6NL` development team. To sign with your own team:
+
+```sh
+DEVELOPMENT_TEAM=YOURTEAMID ./scripts/build-app.sh --install
+```
+
+You can also open `TabListr.xcodeproj` in Xcode, choose your team under **Signing & Capabilities**, and run the **TabListr** scheme.
+
+### Turn it on in Safari
+
+1. Launch **TabListr** from `/Applications`.
+2. Click **Open Safari Settings** and turn on **TabListr** under Extensions. If Safari has not indexed the newly installed app yet, the app opens Safari instead: choose **Safari › Settings… (⌘,) › Extensions** and turn on TabListr. If TabListr isn't listed there yet, quit and reopen Safari once, then check again.
+3. Approve Safari's prompt to let TabListr read tabs, if one appears.
+4. If the TabListr button is not visible in Safari's toolbar, right-click the toolbar, choose **Customize Toolbar…**, and add TabListr (or use Safari's Extensions menu).
+5. Return to the TabListr app to confirm it says **TabListr is on in Safari**.
+
+Safari only discovers extensions from apps in `/Applications` reliably, so keep the app there. The app's status card refreshes automatically whenever you switch back to it.
+
+### Use it
+
+1. Open the tabs you want in one Safari window.
+2. Click the **TabListr** button in Safari's toolbar.
+3. Pick a format:
+
+   | Format | Copied output |
+   | --- | --- |
+   | **URLs** (default) | `https://github.com/WillCraig/tablistr`<br>`https://news.ycombinator.com/` |
+   | **Titles + URLs** | `GitHub — https://github.com/WillCraig/tablistr` |
+   | **Markdown** | `- [GitHub](https://github.com/WillCraig/tablistr)` |
+
+4. Click **Copy 10 URLs** (or **Copy 10 tabs** for the other formats). The button briefly changes to **Copied…**.
+5. Paste anywhere. The tab list is plain text, one tab per line, in the same order as the tabs in the window.
+
+Use the copy icon on any row to copy just that tab's URL.
+
+## Privacy and permissions
+
+TabListr is built to work entirely on your Mac:
+
+- **One permission: `tabs`.** It is required to read each open tab's title, URL, and index in the current window.
+- **No host permissions, content scripts, background page, or native messaging.** TabListr cannot read or change web pages.
+- **No network access.** The popup makes no network requests, loads no remote assets, and fetches no favicons. The container app's sandbox has no outgoing-network entitlement.
+- **No accounts, analytics, or telemetry.**
+- **Local storage only.** The only thing saved is your chosen copy format, kept in the popup's local storage. Tab URLs stay in memory until the popup closes, apart from the list you explicitly copy to the clipboard.
+
+The full extension permission surface is declared in [`extension/manifest.json`](extension/manifest.json), and tests enforce that it stays that way.
+
+## Development
+
+```text
+TabListr.xcodeproj/      Xcode project (Xcode 27 format)
+TabListr/                macOS container app (SwiftUI onboarding)
+TabListr Extension/      Safari Web Extension target files
+extension/               Web extension source copied into the extension target
+  manifest.json
+  popup/
+    popup.html
+    popup.css
+    popup.js             UI state, clipboard, browser.tabs integration
+    formatters.js        Pure ordering and formatting helpers
+  icons/                 Generated PNG icons
+assets/                  Source SVGs for the app and toolbar icons
+scripts/                 build-app.sh, generate-icons.swift
+tests/                   Node tests: formatters, manifest, privacy invariants
+.github/workflows/ci.yml Web tests + unsigned macOS build
+```
+
+Useful commands:
+
+```sh
+npm test                 # 24 Node tests (no dependencies required)
+npm run icons            # Regenerate PNG icons from assets/*.svg (macOS/AppKit)
+./scripts/build-app.sh   # Build build/TabListr.app
+./scripts/build-app.sh --install
+```
+
+How the popup works:
+
+1. On open, `popup.js` calls `browser.tabs.query({ currentWindow: true })`.
+2. `normalizeTabs()` sorts tabs by Safari's `index`, cleans titles, and falls back to `pendingUrl` or the title when needed.
+3. `formatTabs()` builds the newline-separated output for the selected format.
+4. Clicking **Copy** writes that text with `navigator.clipboard.writeText()`, falling back to `document.execCommand('copy')` if needed.
+5. Row badges use a local monogram and hue derived from the hostname, so the popup never contacts a site for a favicon.
+
+The `TabListr` macOS app is a small SwiftUI onboarding window. It uses `SFSafariExtensionManager` to show whether Safari has the extension turned on and `SFSafariApplication` to open Safari Settings. If Safari has not discovered the extension yet, it opens Safari and explains how to enable TabListr in Safari's Extensions settings.
+
+## Limitations
+
+- Copies tabs from the **current Safari window** only; other Safari windows are not included.
+- Every tab in that window is included: pinned tabs, grouped tabs, internal Safari pages, and duplicates.
+- The list is a snapshot taken when the popup opens. Reopen the popup to refresh it.
+- Safari is a trademark of Apple Inc. This project is not affiliated with Apple.

@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  web-tests:
+    name: Web extension tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+
+  macos-build:
+    name: macOS app build
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build TabListr and the Safari Web Extension
+        run: |
+          xcodebuild \
+            -project TabListr.xcodeproj \
+            -scheme TabListr \
+            -configuration Release \
+            -destination 'platform=macOS' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+      - name: Verify the built app contains the extension
+        run: |
+          APP="build/DerivedData/Build/Products/Release/TabListr.app"
+          test -f "$APP/Contents/Resources/AppIcon.icns"
+          test -x "$APP/Contents/MacOS/TabListr"
+          test -f "$APP/Contents/PlugIns/TabListr Extension.appex/Contents/Resources/manifest.json"
+          test -f "$APP/Contents/PlugIns/TabListr Extension.appex/Contents/Resources/popup/popup.html"
+          test -f "$APP/Contents/PlugIns/TabListr Extension.appex/Contents/Resources/popup/popup.js"
+          echo "Verified TabListr.app and its embedded Safari Web Extension."
